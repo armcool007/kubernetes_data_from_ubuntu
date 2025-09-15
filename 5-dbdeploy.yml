@@ -1,0 +1,57 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db-main-file
+  labels:
+    app: db-file-label
+spec:
+  selector:
+    matchLabels:
+      app: pod_label
+  replicas: 1
+  template: #for pod
+    metadata:
+      labels:
+        app: pod_label
+    spec:
+      volumes:
+      - name: mysql-storage
+        persistentVolumeClaim:
+          claimName: pvc-main-file
+      containers:
+        - name: container-app-db
+          image: mysql:8.0
+          ports:
+            - containerPort: 3306 
+          volumeMounts:
+            - name: mysql-storage
+              mountPath: /opt/mysql
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: 2-secret-file-app
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: 1-configmap-file-app
+                  key: DB_SCHEMA_NAME_VALUE
+---
+apiVersion: v1
+kind: Service
+metadata: 
+  name: service-metadata
+  labels:
+    app: service-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: pod_label
+  ports:
+    - port: 3306
+      targetPort: 3306
+      protocol: TCP
+...
+

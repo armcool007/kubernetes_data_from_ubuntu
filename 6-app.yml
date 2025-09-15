@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spring-boot-app
+  labels:
+    app: spring-boot-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels: 
+      app: spring-boot-app
+  template:
+    metadata:
+      labels:
+        app: spring-boot-app
+    spec:
+      containers:
+        - name: spring-boot-app
+          image: ashokit/spring-boot-mysql
+          ports:
+            - containerPort: 8080
+          env:
+            - name: MYSQL_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: 2-secret-file-app
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: 2-secret-file-app
+                  key: MYSQL_USERNAME
+            - name: MYSQL_DB_SCHEMA
+              valueFrom:
+                configMapKeyRef:
+                  name: 1-configmap-file-app
+                  key: DB_SCHEMA_NAME_VALUE
+            - name: MYSQL_DB_SERVICE
+              valueFrom:
+                configMapKeyRef:
+                  name: 1-configmap-file-app
+                  key: DB_SERVICE_NAME_VALUE
+            - name: MYSQL_DB_DRIVER
+              valueFrom:
+                configMapKeyRef:
+                  name: 1-configmap-file-app
+                  key: DB_DRIVER_CLASS_VALUE
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-data-svc-file
+  labels:
+    app: service-file
+spec:
+  type: NodePort
+  selector:
+    app: spring-boot-app
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30118
+      protocol: TCP
+...
